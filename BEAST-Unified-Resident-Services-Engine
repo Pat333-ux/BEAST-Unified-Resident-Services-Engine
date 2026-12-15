@@ -1,0 +1,329 @@
+
+/**
+ * BEAST System 3.0
+ * Unified Resident Services Engine
+ *
+ * File: src/domain/constants.ts
+ * Division: 001–010
+ *
+ * Centralized system constants and operational standards.
+ */
+
+export const SYSTEM_ID = "BEAST-URS-ENGINE";
+
+export const SYSTEM_VERSION = "1.0.0";
+
+export const SYSTEM_NAME =
+  "BEAST Unified Resident Services Engine";
+
+// --------------------------------------------------
+// 1. SERVICE CATEGORIES
+// --------------------------------------------------
+
+export const SERVICE_CATEGORIES = [
+  "benefits",
+  "housing",
+  "healthcare",
+  "workforce",
+  "utilities",
+  "food_assistance",
+  "education",
+  "transportation",
+  "community_support",
+  "other",
+] as const;
+
+// --------------------------------------------------
+// 2. CASE STATUSES
+// --------------------------------------------------
+
+export const CASE_STATUSES = [
+  "open",
+  "assigned",
+  "in_progress",
+  "awaiting_resident",
+  "awaiting_agency",
+  "resolved",
+  "closed",
+  "cancelled",
+] as const;
+
+// --------------------------------------------------
+// 3. REFERRAL STATUSES
+// --------------------------------------------------
+
+export const REFERRAL_STATUSES = [
+  "draft",
+  "pending",
+  "sent",
+  "accepted",
+  "declined",
+  "in_progress",
+  "completed",
+  "cancelled",
+] as const;
+
+// --------------------------------------------------
+// 4. PRIORITY LEVELS
+// --------------------------------------------------
+
+export const PRIORITY_LEVELS = [
+  "low",
+  "normal",
+  "high",
+  "urgent",
+] as const;
+
+export const PRIORITY_WEIGHTS = {
+  low: 1,
+  normal: 2,
+  high: 3,
+  urgent: 4,
+} as const;
+
+// --------------------------------------------------
+// 5. ORGANIZATION TYPES
+// --------------------------------------------------
+
+export const ORGANIZATION_TYPES = [
+  "government",
+  "healthcare",
+  "housing",
+  "workforce",
+  "utility",
+  "nonprofit",
+  "community",
+  "other",
+] as const;
+
+// --------------------------------------------------
+// 6. CONSENT STATUSES
+// --------------------------------------------------
+
+export const CONSENT_STATUSES = [
+  "granted",
+  "denied",
+  "revoked",
+  "pending",
+] as const;
+
+// --------------------------------------------------
+// 7. RESIDENT CONTACT METHODS
+// --------------------------------------------------
+
+export const CONTACT_METHODS = [
+  "email",
+  "phone",
+  "text",
+  "mail",
+] as const;
+
+// --------------------------------------------------
+// 8. AUDIT ACTIONS
+// --------------------------------------------------
+
+export const AUDIT_ACTIONS = [
+  "resident.created",
+  "resident.updated",
+  "resident.archived",
+  "household.created",
+  "household.updated",
+  "assessment.created",
+  "service_request.created",
+  "service_request.assigned",
+  "service_request.updated",
+  "service_request.resolved",
+  "referral.created",
+  "referral.sent",
+  "referral.accepted",
+  "referral.completed",
+  "case.created",
+  "case.assigned",
+  "case.status_changed",
+  "case.closed",
+  "consent.granted",
+  "consent.revoked",
+  "access.granted",
+  "access.denied",
+  "integration.completed",
+  "integration.failed",
+] as const;
+
+// --------------------------------------------------
+// 9. API CONFIGURATION
+// --------------------------------------------------
+
+export const API_CONFIG = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_PAGE_SIZE: 25,
+  MAX_PAGE_SIZE: 100,
+
+  API_VERSION: "v1",
+
+  REQUEST_TIMEOUT_MS: 30000,
+
+  MAX_REQUEST_BODY_BYTES: 1024 * 1024,
+} as const;
+
+// --------------------------------------------------
+// 10. SECURITY CONFIGURATION
+// --------------------------------------------------
+
+export const SECURITY_CONFIG = {
+  REQUIRE_AUTHENTICATION: true,
+
+  DEFAULT_ACCESS: "deny",
+
+  REQUIRE_ORGANIZATION_SCOPE: true,
+
+  REQUIRE_CONSENT_WHEN_APPLICABLE: true,
+
+  AUDIT_ACCESS_DENIALS: true,
+
+  ENFORCE_LEAST_PRIVILEGE: true,
+} as const;
+
+// --------------------------------------------------
+// 11. SERVICE OPERATING CONFIGURATION
+// --------------------------------------------------
+
+export const SERVICE_CONFIG = {
+  DEFAULT_CASE_PRIORITY: "normal",
+
+  DEFAULT_CASE_STATUS: "open",
+
+  DEFAULT_REFERRAL_STATUS: "pending",
+
+  MAX_ACTIVE_REFERRALS_PER_REQUEST: 20,
+
+  REQUIRE_REFERRAL_DESTINATION: true,
+
+  REQUIRE_CASE_OWNER_FOR_ASSIGNMENT: true,
+} as const;
+
+// --------------------------------------------------
+// 12. DATA RETENTION CONFIGURATION
+// --------------------------------------------------
+
+export const DATA_POLICY = {
+  REQUIRE_RETENTION_POLICY: true,
+
+  REQUIRE_DELETION_REVIEW: true,
+
+  REQUIRE_ACCESS_LOGGING: true,
+
+  REQUIRE_DATA_MINIMIZATION: true,
+
+  RETENTION_POLICY_SOURCE:
+    "Organization-approved retention schedule",
+} as const;
+
+// --------------------------------------------------
+// 13. PLATFORM INTEGRATION IDENTIFIERS
+// --------------------------------------------------
+
+export const INTEGRATION_TARGETS = {
+  BENEFITS:
+    "BEAST-Public-Benefits-Modernization-Engine",
+
+  FSSA:
+    "fssa-auto-apply",
+
+  MULTI_AGENCY:
+    "munisible-multi-agency-operational-core",
+
+  ARCHITECTURE:
+    "Architecture-Layer",
+
+  HIPAA:
+    "NWO-HIPAA-Compliance-Framework",
+
+  LUCR:
+    "lucr-token-ecosystem",
+} as const;
+
+// --------------------------------------------------
+// 14. SYSTEM ENVIRONMENTS
+// --------------------------------------------------
+
+export const ENVIRONMENTS = [
+  "development",
+  "test",
+  "staging",
+  "production",
+] as const;
+
+// --------------------------------------------------
+// 15. SYSTEM CAPABILITIES
+// --------------------------------------------------
+
+export const SYSTEM_CAPABILITIES = [
+  "resident_management",
+  "household_assessment",
+  "benefits_navigation",
+  "housing_navigation",
+  "healthcare_navigation",
+  "workforce_navigation",
+  "service_requests",
+  "referral_management",
+  "case_management",
+  "multi_agency_coordination",
+  "audit_reporting",
+  "performance_analytics",
+] as const;
+
+// --------------------------------------------------
+// 16. OPERATIONAL PRINCIPLES
+// --------------------------------------------------
+
+export const OPERATIONAL_PRINCIPLES = {
+  HUMAN_OVERSIGHT: true,
+
+  RESIDENT_CENTERED_SERVICES: true,
+
+  NO_AUTOMATIC_BENEFIT_APPROVAL: true,
+
+  NO_UNAUTHORIZED_AGENCY_ACCESS: true,
+
+  EXPLICIT_AUTHORIZATION_REQUIRED: true,
+
+  AUDITABLE_OPERATIONS: true,
+
+  REPRODUCIBLE_PROCESSING: true,
+} as const;
+
+// --------------------------------------------------
+// 17. CONSTANT VALIDATION HELPERS
+// --------------------------------------------------
+
+export function isValidServiceCategory(
+  value: string
+): boolean {
+  return SERVICE_CATEGORIES.includes(
+    value as (typeof SERVICE_CATEGORIES)[number]
+  );
+}
+
+export function isValidCaseStatus(
+  value: string
+): boolean {
+  return CASE_STATUSES.includes(
+    value as (typeof CASE_STATUSES)[number]
+  );
+}
+
+export function isValidReferralStatus(
+  value: string
+): boolean {
+  return REFERRAL_STATUSES.includes(
+    value as (typeof REFERRAL_STATUSES)[number]
+  );
+}
+
+export function isValidPriority(
+  value: string
+): boolean {
+  return PRIORITY_LEVELS.includes(
+    value as (typeof PRIORITY_LEVELS)[number]
+  );
+}
