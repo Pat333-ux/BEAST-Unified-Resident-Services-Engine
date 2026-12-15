@@ -1,0 +1,368 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ResidentStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum ServiceRequestStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  IN_PROGRESS
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum ServicePriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum ReferralStatus {
+  CREATED
+  SENT
+  ACCEPTED
+  DECLINED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum CaseStatus {
+  OPEN
+  ACTIVE
+  IN_PROGRESS
+  ON_HOLD
+  CLOSED
+  ARCHIVED
+}
+
+enum ConsentStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum NotificationStatus {
+  QUEUED
+  PROCESSING
+  SENT
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  IN_APP
+}
+
+enum CoordinationStatus {
+  PROPOSED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum AuditEntityType {
+  RESIDENT
+  HOUSEHOLD
+  SERVICE_REQUEST
+  REFERRAL
+  CASE
+  CONSENT
+  ORGANIZATION
+  COORDINATION
+  AUTHENTICATION
+  INTEGRATION
+}
+
+model Resident {
+  id             String         @id @default(uuid()) @db.Uuid
+  externalRef    String?        @unique
+  displayName    String
+  status         ResidentStatus @default(ACTIVE)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  archivedAt     DateTime?
+
+  householdLinks HouseholdMember[]
+  requests       ServiceRequest[]
+  referrals      ServiceReferral[]
+  cases          CaseRecord[]
+  consents       ResidentConsent[]
+  notifications  NotificationRecord[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Household {
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  members     HouseholdMember[]
+  assessments HouseholdAssessment[]
+}
+
+model HouseholdMember {
+  id          String    @id @default(uuid()) @db.Uuid
+  householdId String   @db.Uuid
+  residentId  String   @db.Uuid
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  household Household @relation(fields: [householdId], references: [id])
+  resident  Resident  @relation(fields: [residentId], references: [id])
+
+  @@unique([householdId, residentId])
+  @@index([residentId])
+}
+
+model HouseholdAssessment {
+  id          String   @id @default(uuid()) @db.Uuid
+  householdId String   @db.Uuid
+  assessedBy  String
+  assessment  Json
+  createdAt   DateTime @default(now())
+
+  household Household @relation(fields: [householdId], references: [id])
+
+  @@index([householdId, createdAt])
+}
+
+model ServiceOrganization {
+  id          String             @id @default(uuid()) @db.Uuid
+  name        String
+  type        String
+  status      OrganizationStatus @default(ACTIVE)
+  email       String?
+  phone       String?
+  website     String?
+  address     Json?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  requests    ServiceRequest[]
+  referrals   ServiceReferral[]
+  cases       CaseRecord[]
+  consents    ResidentConsent[]
+  participants CoordinationParticipant[]
+
+  @@index([status])
+  @@index([name])
+}
+
+model ServiceRequest {
+  id             String               @id @default(uuid()) @db.Uuid
+  residentId     String               @db.Uuid
+  organizationId String?              @db.Uuid
+  category       String
+  description    String?
+  status         ServiceRequestStatus @default(SUBMITTED)
+  priority       ServicePriority      @default(NORMAL)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  completedAt    DateTime?
+
+  resident       Resident             @relation(fields: [residentId], references: [id])
+  organization   ServiceOrganization? @relation(fields: [organizationId], references: [id])
+  referrals      ServiceReferral[]
+
+  @@index([residentId, status])
+  @@index([organizationId, status])
+  @@index([createdAt])
+}
+
+model ServiceReferral {
+  id             String         @id @default(uuid()) @db.Uuid
+  residentId     String         @db.Uuid
+  requestId      String?        @db.Uuid
+  organizationId String         @db.Uuid
+  consentId      String?        @db.Uuid
+  status         ReferralStatus @default(CREATED)
+  outcome        String?
+  expiresAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  resident       Resident       @relation(fields: [residentId], references: [id])
+  request        ServiceRequest? @relation(fields: [requestId], references: [id])
+  organization   ServiceOrganization @relation(fields: [organizationId], references: [id])
+  consent        ResidentConsent? @relation(fields: [consentId], references: [id])
+
+  @@index([residentId, status])
+  @@index([organizationId, status])
+}
+
+model CaseRecord {
+  id             String      @id @default(uuid()) @db.Uuid
+  residentId     String      @db.Uuid
+  organizationId String?     @db.Uuid
+  title          String
+  description    String?
+  status         CaseStatus  @default(OPEN)
+  priority       ServicePriority @default(NORMAL)
+  assignedTo     String?
+  openedAt       DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  closedAt       DateTime?
+
+  resident       Resident    @relation(fields: [residentId], references: [id])
+  organization   ServiceOrganization? @relation(fields: [organizationId], references: [id])
+  activities     CaseActivity[]
+
+  @@index([residentId, status])
+  @@index([assignedTo, status])
+  @@index([organizationId, status])
+}
+
+model CaseActivity {
+  id        String   @id @default(uuid()) @db.Uuid
+  caseId    String   @db.Uuid
+  actorId   String
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  case CaseRecord @relation(fields: [caseId], references: [id])
+
+  @@index([caseId, createdAt])
+}
+
+model ResidentConsent {
+  id             String        @id @default(uuid()) @db.Uuid
+  residentId     String        @db.Uuid
+  organizationId String?       @db.Uuid
+  purpose        String
+  dataCategories String[]
+  status         ConsentStatus @default(ACTIVE)
+  grantedAt      DateTime      @default(now())
+  expiresAt      DateTime?
+  revokedAt      DateTime?
+
+  resident       Resident      @relation(fields: [residentId], references: [id])
+  organization   ServiceOrganization? @relation(fields: [organizationId], references: [id])
+  referrals      ServiceReferral[]
+
+  @@index([residentId, status])
+  @@index([organizationId, status])
+}
+
+model CoordinationRecord {
+  id          String             @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  status      CoordinationStatus @default(PROPOSED)
+  createdBy   String
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  participants CoordinationParticipant[]
+
+  @@index([status, createdAt])
+}
+
+model CoordinationParticipant {
+  id              String   @id @default(uuid()) @db.Uuid
+  coordinationId  String   @db.Uuid
+  organizationId  String   @db.Uuid
+  invitedBy       String
+  acceptedAt      DateTime?
+  createdAt       DateTime @default(now())
+
+  coordination CoordinationRecord @relation(fields: [coordinationId], references: [id])
+  organization ServiceOrganization @relation(fields: [organizationId], references: [id])
+
+  @@unique([coordinationId, organizationId])
+  @@index([organizationId])
+}
+
+model NotificationRecord {
+  id                String              @id @default(uuid()) @db.Uuid
+  residentId        String              @db.Uuid
+  category          String
+  channel           NotificationChannel
+  subject           String?
+  message           String
+  status            NotificationStatus @default(QUEUED)
+  scheduledAt       DateTime            @default(now())
+  expiresAt         DateTime?
+  idempotencyKey    String
+  attempts          Int                 @default(0)
+  providerMessageId String?
+  failureCode       String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  resident Resident @relation(fields: [residentId], references: [id])
+
+  @@unique([residentId, idempotencyKey])
+  @@index([status, scheduledAt])
+}
+
+model IntegrationConfiguration {
+  id                       String   @id @default(uuid()) @db.Uuid
+  name                     String
+  baseUrl                  String
+  status                   String
+  allowedMethods           String[]
+  allowedPaths             String[]
+  secretEnvironmentVariable String
+  timeoutMs                Int      @default(10000)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  @@index([status])
+}
+
+model AuthenticationSession {
+  id          String    @id @default(uuid()) @db.Uuid
+  actorId     String
+  tokenHash   String    @unique
+  roles       String[]
+  permissions String[]
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+
+  @@index([actorId, expiresAt])
+  @@index([expiresAt])
+}
+
+model AuditRecord {
+  id          String          @id @default(uuid()) @db.Uuid
+  actorId     String
+  action      String
+  entityType  AuditEntityType
+  entityId    String
+  metadata    Json?
+  previousHash String
+  eventHash   String          @unique
+  createdAt   DateTime        @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+}
