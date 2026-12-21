@@ -1,113 +1,61 @@
 
 /**
- * Database infrastructure entry point for BEAST Unified Resident Services
- * Engine.
+ * BEAST Unified Resident Services Engine
  *
- * Centralizes exports for Prisma, database types, health monitoring,
- * transaction management, pagination, filters, errors, and constants.
+ * Central database module exports.
+ *
+ * Keep database infrastructure imports centralized here.
+ * Do not export secrets, environment values, or private credentials.
  */
 
-// Shared Prisma client
+// Prisma client
 export {
   prisma,
-} from "./prisma.js";
+} from "./prisma";
 
 // Database types
-export type {
-  DatabaseTransaction,
-  DatabaseClient,
-  ResidentEntity,
-  HouseholdEntity,
-  HouseholdMemberEntity,
-  ResidentWithHouseholds,
-  HouseholdWithMembers,
-  DatabasePagination,
-  DatabaseSortDirection,
-  DatabaseOperationMetadata,
-  DatabaseId,
-  DatabaseJsonValue,
-  DatabaseJsonInput,
-} from "./database.types.js";
+export * from "./database.types";
 
 // Database errors
-export {
-  DatabaseOperationError,
-  DatabaseConnectionError,
-  DatabaseRecordNotFoundError,
-  DatabaseConstraintError,
-  normalizeDatabaseError,
-  toSafeDatabaseError,
-} from "./database.errors.js";
+export * from "./database.errors";
 
-export type {
-  DatabaseErrorCode,
-  DatabaseErrorDetails,
-} from "./database.errors.js";
+// Health checks
+export * from "./database.health";
 
-// Database health
-export {
-  checkDatabaseHealth,
-  isDatabaseReady,
-} from "./database.health.js";
+// Transaction utilities
+export * from "./database.transaction";
 
-export type {
-  DatabaseHealthStatus,
-  DatabaseHealthResult,
-  DatabaseHealthOptions,
-} from "./database.health.js";
+// Pagination utilities
+export * from "./database.pagination";
 
-// Transaction management
-export {
-  executeTransaction,
-  executeSerializableTransaction,
-  isDatabaseOperationError,
-} from "./database.transaction.js";
+// Filter utilities
+export * from "./database.filters";
 
-export type {
-  DatabaseTransactionOptions,
-  DatabaseTransactionContext,
-  TransactionClient,
-  DatabasePrismaClient,
-} from "./database.transaction.js";
+// Database constants
+export * from "./database.constants";
 
-// Pagination
-export {
-  buildPaginationOptions,
-  buildPaginationMetadata,
-  createPaginatedResult,
-  buildSortingOptions,
-} from "./database.pagination.js";
+// Model registry
+export * from "./database.model-map";
 
-export type {
-  PaginationInput,
-  PaginationOptions,
-  PaginationMetadata,
-  PaginatedResult,
-  SortingInput,
-  SortingOptions,
-} from "./database.pagination.js";
+// Model validation
+export * from "./database.model-validation";
 
-// Filters
-export {
-  validateDatabaseFilters,
-  buildPrismaWhere,
-  combineAuthorizedFilters,
-} from "./database.filters.js";
+// Startup and migration checks
+export * from "./database.startup";
+export * from "./database.migration-check";
 
-export type {
-  FilterValue,
-  FilterOperator,
-  DatabaseFilter,
-  FilterDefinition,
-  ValidatedFilters,
-} from "./database.filters.js";
+// Readiness and lifecycle
+export * from "./database.readiness";
+export * from "./database.lifecycle";
 
-// Constants
-export {
-  DATABASE_CONSTANTS,
-  DATABASE_SORT_DIRECTIONS,
-  DATABASE_HEALTH_STATUSES,
-  DATABASE_OPERATIONS,
-  DATABASE_ENVIRONMENT_VARIABLES,
-  readPositiveInteger,
-} from "./database.constants.js";
+// Diagnostics
+export * from "./database.diagnostics";
+
+// Metrics
+export * from "./database.metrics";
+export * from "./database.instrumentation";
+export * from "./database.metrics-export";
+export * from "./database.metrics-policy";
+
+// Configuration
+export * from "./database.config";
