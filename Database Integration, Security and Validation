@@ -1,0 +1,263 @@
+
+# BEAST Unified Resident Services Engine
+# Database Validation and Security Standard
+
+**Document Classification:** Engineering and Security Documentation  
+**System:** BEAST Unified Resident Services Engine  
+**Component:** Database Infrastructure  
+**Status:** Implementation Guidance — Pending Technical Verification  
+**Version:** 1.0
+
+---
+
+## 1. Purpose
+
+This document establishes the validation and security expectations for the BEAST database layer.
+
+The database supports household-centered resident services, benefits coordination, agency referrals, case management, document metadata, notifications, and auditable system activity.
+
+The objective is to protect resident information while maintaining reliable, accountable, and testable database operations.
+
+This document does not represent a certification, independent security assessment, or official government approval.
+
+## 2. Database Architecture
+
+The current Prisma schema is intended to support these primary models:
+
+- Resident
+- Household
+- HouseholdMember
+- Benefit
+- Agency
+- Service
+- Referral
+- CaseRecord
+- AuditEvent
+- Document
+- Notification
+
+PostgreSQL is the intended relational database provider.
+
+The generated Prisma client must match the schema and the migrations deployed to the target environment.
+
+## 3. Required Validation
+
+Before deployment, engineering must verify:
+
+1. Prisma schema syntax and model relationships.
+2. Successful Prisma client generation.
+3. Migration history and database schema consistency.
+4. Required database indexes and constraints.
+5. Repository adapter compatibility with generated Prisma delegates.
+6. Transaction behavior and rollback handling.
+7. Referential integrity and deletion behavior.
+8. Database connection lifecycle and shutdown handling.
+9. Readiness and health-check behavior.
+10. Metrics collection and export behavior.
+
+Recommended commands:
+
+```bash
+npx prisma validate
+npx prisma generate
+npx prisma migrate status
+npx vitest run
+```
+
+Run database integration tests only against a dedicated test database:
+
+```bash
+RUN_DATABASE_INTEGRATION_TESTS=true npx vitest run tests/database/integration.test.ts
+```
+
+## 4. Data Protection Requirements
+
+BEAST must use data protection controls appropriate to the sensitivity of resident information.
+
+Required engineering safeguards include:
+
+- Encryption in transit using properly configured TLS.
+- Encryption at rest through the database or hosting provider.
+- Restricted database credentials.
+- Least-privilege service accounts.
+- Separation of development, testing, and production environments.
+- Secure secret management.
+- Controlled administrative access.
+- Documented backup and recovery procedures.
+- Retention and deletion policies.
+- Monitoring for unauthorized access and unusual activity.
+
+Production credentials must never be committed to source control.
+
+## 5. Resident Data Minimization
+
+The system should collect only information necessary for an identified service purpose.
+
+Engineering requirements:
+
+- Avoid unnecessary duplication of resident records.
+- Do not expose sensitive fields in routine application logs.
+- Use synthetic data in automated tests.
+- Limit access to household and case information by authorized role and purpose.
+- Avoid placing personal information in URLs, analytics events, or unprotected error messages.
+- Establish documented procedures for correcting inaccurate records.
+
+## 6. Authorization and Access Control
+
+Authentication alone does not establish authorization.
+
+The application must enforce server-side authorization for every protected operation.
+
+Access-control design should consider:
+
+- User identity.
+- Assigned role and permissions.
+- Household or case relationship.
+- Agency responsibilities.
+- Purpose of access.
+- Resource ownership.
+- Required consent or legal authority.
+
+Tests must verify both permitted and denied access.
+
+A frontend-only restriction is not an adequate security boundary.
+
+## 7. Audit Integrity
+
+Audit records should capture important system actions, including:
+
+- Resident-record creation and updates.
+- Household membership changes.
+- Benefit workflow transitions.
+- Referral creation and status changes.
+- Case assignments and access events.
+- Administrative configuration changes.
+- Authorization failures.
+- Document access and status changes.
+
+Audit records should identify the actor, event type, timestamp, affected resource, and relevant correlation identifier.
+
+Where appropriate, audit payloads should exclude sensitive personal information.
+
+A hash chain alone does not guarantee tamper-proof auditing. Stronger protection requires controls such as:
+
+- Append-only database permissions.
+- Separation of audit administration from application administration.
+- Cryptographic signing.
+- External or independently controlled checkpoints.
+- Concurrency-safe sequence assignment.
+- Monitoring and review of audit access.
+
+## 8. Database Migration Management
+
+Database migrations must be reviewed and tracked.
+
+Deployment requirements:
+
+1. Back up the target database.
+2. Review the migration plan.
+3. Apply migrations through a controlled deployment process.
+4. Verify the resulting schema.
+5. Confirm application compatibility.
+6. Record deployment outcomes.
+7. Maintain a tested recovery procedure.
+
+Never assume an empty migration history means the database is correctly initialized.
+
+Migration validation must compare the migration files in source control with the database migration history.
+
+## 9. Integration Testing
+
+The database test suite should cover:
+
+| Area | Required verification |
+|---|---|
+| Schema | Models, relations, constraints |
+| Registration | Generated Prisma delegates |
+| Repositories | CRUD and contract behavior |
+| Residents | Record lifecycle and validation |
+| Households | Membership and relationship integrity |
+| Transactions | Commit and rollback |
+| Authorization | Allowed and denied operations |
+| Audit | Integrity and access restrictions |
+| Readiness | Health and migration state |
+| Metrics | Collection, policy, and export |
+| Integration | Real database behavior |
+
+Tests must use isolated data and clean up records safely.
+
+Tests that rely only on mocks must not be represented as proof of production database behavior.
+
+## 10. Operational Monitoring
+
+Production monitoring should include:
+
+- Database availability.
+- Connection-pool utilization.
+- Query latency.
+- Failed database operations.
+- Transaction failures.
+- Migration status.
+- Storage utilization.
+- Backup completion.
+- Replication health, where applicable.
+- Application readiness.
+
+Monitoring output must not expose credentials, tokens, or resident-sensitive data.
+
+## 11. HIPAA and Other Regulatory Considerations
+
+The applicability of HIPAA depends on the organization's legal role, the information handled, and the relationships with covered entities and business associates.
+
+Where HIPAA applies, the organization must evaluate applicable administrative, physical, and technical safeguards and contractual obligations.
+
+Public-benefits workflows may also involve other federal and state privacy, confidentiality, records-management, and program-specific requirements.
+
+A general database security implementation does not establish regulatory compliance.
+
+A qualified compliance review should determine the requirements applicable to each program and integration.
+
+## 12. Known Implementation Limitations
+
+The following issues require verification or remediation before production approval:
+
+- Prisma schema and repository adapter compatibility.
+- Migration-history detection and migration-folder comparison.
+- Dynamic Prisma model typing.
+- Household membership and primary-resident integrity.
+- Audit append-only enforcement.
+- Audit chain concurrency and external verification.
+- Document storage and access controls.
+- Actual notification delivery.
+- Metrics collector and export compatibility.
+- Authorization enforcement across every protected endpoint.
+- Backup restoration and disaster-recovery testing.
+
+The Phase 7 tests supplied with this repository are starting points. They have not been executed or independently validated.
+
+## 13. Deployment Approval Checklist
+
+- [ ] Prisma schema validates.
+- [ ] Prisma client generates successfully.
+- [ ] Migrations are reviewed and applied.
+- [ ] Repository adapters match the generated schema.
+- [ ] Unit tests pass.
+- [ ] Database integration tests pass.
+- [ ] Authorization tests cover permitted and denied access.
+- [ ] Audit protections are independently verified.
+- [ ] Encryption and secrets management are configured.
+- [ ] Backup restoration has been tested.
+- [ ] Monitoring and alerting are configured.
+- [ ] Applicable privacy and compliance requirements are reviewed.
+- [ ] Deployment and rollback procedures are documented.
+
+## 14. Final Engineering Standard
+
+BEAST database infrastructure should not be approved for production solely because the application starts or the database accepts connections.
+
+Production readiness requires demonstrated correctness, security, recoverability, authorization, auditability, and operational reliability.
+
+The governing objective is to protect resident information while providing dependable infrastructure for coordinated household and community services.
+
+**Document Owner:** BEAST Engineering and Governance  
+**Review Frequency:** At every material database architecture change and scheduled security review.
